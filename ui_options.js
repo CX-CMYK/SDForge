@@ -14,6 +14,8 @@ export class UIOptions {
     this.onGizmoModeChange = null;
     this.onLightRotate = null;
 
+    this.onUpdateOperation = null; // <--- ADD THIS LINE
+
     this._buildUI();
   }
 
@@ -238,13 +240,49 @@ export class UIOptions {
     this.colorContainer = colorContainer;
     this.colorInput = colorInput;
 
+    // ---- Boolean Operation Control (Union/Subtract) ----
+    const opContainer = document.createElement("div");
+    opContainer.style.display = "none"; // Hidden by default
+    opContainer.style.marginTop = "10px";
+
+    const opLabel = document.createElement("label");
+    opLabel.textContent = "Operation: ";
+    opLabel.style.display = "block";
+    opLabel.style.marginBottom = "5px";
+
+    const opSelect = document.createElement("select");
+    // These values MUST match the IDs in scene.js (0, 1, 2)
+    [
+      [0, "Union"],
+      [1, "Subtract"],
+      [2, "Intersect"]
+    ].forEach(([val, text]) => {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = text;
+      opSelect.appendChild(opt);
+    });
+
+    opSelect.addEventListener("change", () => {
+        if (this.onUpdateOperation) {
+            this.onUpdateOperation(parseInt(opSelect.value));
+        }
+    });
+
+    opLabel.appendChild(opSelect);
+    opContainer.appendChild(opLabel);
+
+    this.opContainer = opContainer;
+    this.opSelect = opSelect;
+
     leftPanel.append(
       invertLabel,
       gizmoLabel,
       document.createElement("hr"),
       addRow,
       roundingContainer,
-      colorContainer
+      colorContainer,
+      opContainer // <--- ADD THIS to the list!
     );
 
     document.body.appendChild(leftPanel);
@@ -304,6 +342,14 @@ export class UIOptions {
       //dynamic (end, delete if needed)
     } else {
       this.roundingContainer.style.display = "none";
+    }
+    // ---- Update Operation Dropdown ----
+    if (selectedShape !== -1 && shape) {
+        this.opContainer.style.display = "block";
+        // Default to 0 (Union) if operation is missing
+        this.opSelect.value = shape.operation !== undefined ? shape.operation : 0;
+    } else {
+        this.opContainer.style.display = "none";
     }
   }
 

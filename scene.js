@@ -15,6 +15,12 @@ export const SHAPE_CYL     = 2;
 export const SHAPE_CAPSULE = 3;
 export const SHAPE_TORUS   = 4;
 
+// --- ADD THIS ---
+export const OP_UNION      = 0;
+export const OP_SUBTRACT   = 1;
+export const OP_INTERSECT  = 2;
+// ----------------
+
 /* =================================================
    Scene state
 ================================================= */
@@ -72,6 +78,7 @@ function addShapeAtOrigin(type) {
     rotation: quat.create(),
     scale: [1, 1, 1],
     color: defaultColorForType(type),
+    operation: 0, // <--- ADD THIS LINE (Default to Union)
   });
 
   return index;
@@ -196,6 +203,7 @@ export function duplicateActiveShape() {
     rotation: quat.clone(src.rotation),
     scale: [...src.scale],
     color: [...src.color],
+    operation: src.operation || 0, // <--- ADD THIS LINE
   });
 
   const newIndex = shapes.length - 1;
@@ -218,7 +226,8 @@ export function buildShapeUniforms(
   paramOut,
   rotOut,
   scaleOut,
-  colorOut
+  colorOut,
+  opOut // <--- 1. NEW ARGUMENT
 ) {
   for (let i = 0; i < shapes.length; i++) {
     const s = shapes[i];
@@ -228,6 +237,12 @@ export function buildShapeUniforms(
     rotOut.set(s.rotation, i * 4);
     scaleOut.set(s.scale, i * 3);
     colorOut.set(s.color || [0.8, 0.8, 0.8], i * 3); // Default to gray if color missing
+
+    // --- 2. ADD THIS LINE ---
+    // If opOut exists (passed from main.js), fill it
+    if (opOut) {
+        opOut[i] = s.operation !== undefined ? s.operation : 0;
+    }
   }
 }
 

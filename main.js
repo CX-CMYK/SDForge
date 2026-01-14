@@ -545,6 +545,13 @@ const sdfRenderer = new SDFRenderer(gl);
 ui = new UIOptions();
 ui.setGizmoMode(gizmoMode);
 
+ui.onUpdateOperation = (op) => {
+  if (selectedShape !== -1 && shapes[selectedShape]) {
+    shapes[selectedShape].operation = op; // Update the data
+    uploadShapes(); // Send new data to GPU
+  }
+};
+
 // UI Callbacks for the light rotation.
 ui.onLightRotate = (deg) => {
   lightAngle = deg * Math.PI / 180.0;
